@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, SettingDefinitionItem } from 'obsidian';
+import { App, PluginSettingTab, requireApiVersion, Setting, SettingDefinitionItem } from 'obsidian';
 import ObsidianSimpleGitPlugin from "../../main";
 
 export interface BranchTypeOption {
@@ -59,12 +59,12 @@ export default class SettingsTab extends PluginSettingTab {
 					render: (setting: Setting) => this.renderBranchTypeControls(setting, index),
 				})),
 				onDelete: (index: number) => {
-					void this.removeBranchType(index).then(() => this.update());
+					void this.removeBranchType(index).then(() => this.refreshDefinitions());
 				},
 				addItem: {
 					name: 'Add branch type',
 					action: () => {
-						void this.addBranchType().then(() => this.update());
+						void this.addBranchType().then(() => this.refreshDefinitions());
 					},
 				},
 			},
@@ -98,6 +98,13 @@ export default class SettingsTab extends PluginSettingTab {
 			this.plugin.settings[key] = Boolean(value);
 			await this.plugin.saveSettings();
 			this.plugin.updateBranchStatusBar();
+		}
+	}
+
+	/** Re-renders the declarative settings after the branch type list changes. */
+	private refreshDefinitions(): void {
+		if (requireApiVersion('1.13.0')) {
+			this.update();
 		}
 	}
 
