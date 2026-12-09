@@ -95,7 +95,7 @@ export default class GitWrapper {
 		try {
 			new Notice('Pushing');
 			let message = this.shellExecSync(
-				'git push --tags',
+				'git push && git push --tags',
 				this.app.loadLocalStorage('additionalPath') ?? undefined
 			).trim();
 
