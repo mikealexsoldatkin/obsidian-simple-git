@@ -1,6 +1,5 @@
 import {App, Notice, Platform} from 'obsidian';
-import simpleGit from 'simple-git';
-import {SimpleGit} from 'simple-git/dist/typings/simple-git';
+import {simpleGit, SimpleGit} from 'simple-git';
 import {execSync} from 'child_process';
 
 function errorMessage(error: unknown): string {
@@ -105,7 +104,6 @@ export default class GitWrapper {
 			}
 
 			new Notice(message);
-			console.log(message);
 		} catch (error) {
 			new Notice('Error while pushing: ' + errorMessage(error).substring(0, 300));
 			console.error(error);
@@ -125,7 +123,6 @@ export default class GitWrapper {
 			}
 
 			new Notice(message);
-			console.log(message);
 		} catch (error) {
 			new Notice('Error while committing: ' + errorMessage(error).substring(0, 300));
 			console.error(error);
@@ -189,7 +186,6 @@ export default class GitWrapper {
 			await this.git.checkout(branchName);
 			const message = 'Switched to branch: ' + branchName;
 			new Notice(message);
-			console.log(message);
 		} catch (error) {
 			new Notice('Error while switching branch: ' + errorMessage(error).substring(0, 300));
 			console.error(error);
@@ -205,10 +201,9 @@ export default class GitWrapper {
 		try {
 			new Notice('Creating branch: ' + branchName);
 			await this.git.checkoutLocalBranch(branchName);
-			await this.git.push('origin', branchName, {'-u': null});
+			await this.git.push('origin', branchName, {'--set-upstream': null});
 			const message = 'Created branch: ' + branchName;
 			new Notice(message);
-			console.log(message);
 		} catch (error) {
 			new Notice('Error while creating a new branch: ' + errorMessage(error).substring(0, 300));
 			console.error(error);
@@ -234,7 +229,6 @@ export default class GitWrapper {
 			}
 
 			new Notice(message);
-			console.log(message);
 		} catch (error) {
 			new Notice('Error while pulling updates from the remote repository: ' + errorMessage(error).substring(0, 300));
 			console.error(error);

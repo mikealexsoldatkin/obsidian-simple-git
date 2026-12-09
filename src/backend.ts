@@ -26,7 +26,6 @@ export default class Backend {
 			this.basePath = plugin.app.vault.adapter.getBasePath();
 		} else {
 			const message = 'Error: You do not have access to the file system';
-			console.log(message);
 			new Notice(message);
 			throw new Error(message);
 		}
