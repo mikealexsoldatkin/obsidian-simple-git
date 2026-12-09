@@ -85,7 +85,7 @@ Copy `main.js`, `styles.css`, and `manifest.json` into `VaultFolder/.obsidian/pl
 - `npm version patch | minor | major` — bump the version in `manifest.json` and `package.json` and update `versions.json`.
 
 ## How to make a new release
-git tag 1.1 && git push origin 1.1
+git tag 1.1.0 && git push origin 1.1.0
 replace 1.1 by your own tag
 
 ## License
