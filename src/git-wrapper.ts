@@ -1,6 +1,6 @@
 import {App, Notice, Platform} from 'obsidian';
 import {simpleGit, SimpleGit} from 'simple-git';
-import {execSync} from 'child_process';
+import {Env, execSync, getProcessEnv} from './node';
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
@@ -10,7 +10,7 @@ export default class GitWrapper {
 	basePath: string;
 	app: App;
 	git: SimpleGit;
-	env: NodeJS.ProcessEnv;
+	env: Env;
 
 	constructor(basePath: string, app: App) {
 		this.basePath = basePath;
@@ -44,9 +44,10 @@ export default class GitWrapper {
 		void this.git.addConfig('filter.lfs.required', 'true');
 	}
 
-	private buildEnv(): NodeJS.ProcessEnv {
+	private buildEnv(): Env {
 		const sep = Platform.isWin ? ';' : ':';
-		const parts = [process.env.PATH ?? ''];
+		const processEnv = getProcessEnv();
+		const parts = [processEnv.PATH ?? ''];
 
 		const shellPath = this.detectShellPath();
 		if (shellPath) parts.push(shellPath);
@@ -62,16 +63,15 @@ export default class GitWrapper {
 			.filter(p => p && !seen.has(p) && seen.add(p))
 			.join(sep);
 
-		return { ...process.env, PATH };
+		return { ...processEnv, PATH };
 	}
 
 	private detectShellPath(): string | null {
 		if (Platform.isWin) return null;
 		try {
-			const shell = process.env.SHELL || '/bin/bash';
+			const shell = getProcessEnv().SHELL || '/bin/bash';
 			const m = '__OBS_PATH__';
 			const out = execSync(`${shell} -ilc 'echo -n ${m}$PATH${m}'`, {
-				encoding: 'utf8',
 				timeout: 5000,
 			});
 			const match = out.match(new RegExp(`${m}(.*?)${m}`));
@@ -258,7 +258,7 @@ export default class GitWrapper {
 			? { ...this.env, PATH: `${this.env.PATH}${sep}${newPath}` }
 			: this.env;
 		try {
-			return execSync(query, { cwd: this.basePath, env }).toString();
+			return execSync(query, { cwd: this.basePath, env });
 		} catch (error) {
 			return errorMessage(error);
 		}
@@ -270,7 +270,7 @@ export default class GitWrapper {
 			? { ...this.env, PATH: `${this.env.PATH}${sep}${newPath}` }
 			: this.env;
 		try {
-			return execSync(query, { cwd: this.basePath, env }).toString();
+			return execSync(query, { cwd: this.basePath, env });
 		} catch {
 			return null;
 		}

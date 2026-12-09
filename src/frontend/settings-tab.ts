@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, requireApiVersion, Setting, SettingDefinitionItem } from 'obsidian';
+import { App, PluginSettingTab, Setting, SettingDefinitionItem } from 'obsidian';
 import ObsidianSimpleGitPlugin from "../../main";
 
 export interface BranchTypeOption {
@@ -59,12 +59,12 @@ export default class SettingsTab extends PluginSettingTab {
 					render: (setting: Setting) => this.renderBranchTypeControls(setting, index),
 				})),
 				onDelete: (index: number) => {
-					void this.removeBranchType(index).then(() => this.refreshDefinitions());
+					void this.removeBranchType(index).then(() => this.update());
 				},
 				addItem: {
 					name: 'Add branch type',
 					action: () => {
-						void this.addBranchType().then(() => this.refreshDefinitions());
+						void this.addBranchType().then(() => this.update());
 					},
 				},
 			},
@@ -101,18 +101,6 @@ export default class SettingsTab extends PluginSettingTab {
 		}
 	}
 
-	/** Re-renders the declarative settings after the branch type list changes. */
-	private refreshDefinitions(): void {
-		if (requireApiVersion('1.13.0')) {
-			this.update();
-		}
-	}
-
-	/** Fallback for Obsidian versions older than 1.13.0. */
-	display(): void {
-		this.renderSettings();
-	}
-
 	private renderBranchTypeControls(setting: Setting, index: number): void {
 		const branchType = this.plugin.settings.branchTypes[index];
 		setting
@@ -140,68 +128,5 @@ export default class SettingsTab extends PluginSettingTab {
 	private async removeBranchType(index: number): Promise<void> {
 		this.plugin.settings.branchTypes.splice(index, 1);
 		await this.plugin.saveSettings();
-	}
-
-	private renderSettings(): void {
-		const {containerEl} = this;
-		containerEl.empty();
-
-		new Setting(containerEl).setName('Features').setHeading();
-
-		new Setting(containerEl)
-			.setName('Show current branch')
-			.setDesc('Display the current branch name in the status bar')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.showCurrentBranch)
-				.onChange(async (value) => {
-					this.plugin.settings.showCurrentBranch = value;
-					await this.plugin.saveSettings();
-					this.plugin.updateBranchStatusBar();
-				}));
-
-		new Setting(containerEl)
-			.setName('Show staging file tree')
-			.setDesc('Show the tree of changed files in the commit window when auto staging is off')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.showStagingTreeOnCommittingUI)
-				.onChange(async (value) => {
-					this.plugin.settings.showStagingTreeOnCommittingUI = value;
-					await this.plugin.saveSettings();
-				}));
-
-		new Setting(containerEl).setName('Branch types').setHeading();
-
-		this.plugin.settings.branchTypes.forEach((_, index) => {
-			const setting = new Setting(containerEl);
-			this.renderBranchTypeControls(setting, index);
-			setting.addButton(button => button
-				.setIcon('trash')
-				.setTooltip('Remove branch type')
-				.onClick(async () => {
-					await this.removeBranchType(index);
-					this.renderSettings();
-				}));
-		});
-
-		new Setting(containerEl)
-			.addButton(button => button
-				.setButtonText('Add branch type')
-				.setCta()
-				.onClick(async () => {
-					await this.addBranchType();
-					this.renderSettings();
-				}));
-
-		new Setting(containerEl).setName('Environment').setHeading();
-
-		new Setting(containerEl)
-			.setName('Path')
-			.setDesc('Additional PATH (optional)')
-			.addText(text => text
-				.setPlaceholder('/opt/homebrew/bin/')
-				.setValue(this.app.loadLocalStorage(ADDITIONAL_PATH_KEY) ?? '')
-				.onChange((value) => {
-					this.app.saveLocalStorage(ADDITIONAL_PATH_KEY, value);
-				}));
 	}
 }
