@@ -17,7 +17,7 @@ export default class GitWrapper {
 		this.app = app;
 		this.env = this.buildEnv();
 		this.git = simpleGit({ baseDir: basePath });
-		this.git.env(this.env);
+		this.git.env(this.buildGitEnv());
 		void this.git.addConfig('core.quotepath', 'false');
 		void this.git.addConfig('pull.rebase', 'false');
 		this.configureLfs();
@@ -64,6 +64,24 @@ export default class GitWrapper {
 			.join(sep);
 
 		return { ...processEnv, PATH };
+	}
+
+	private buildGitEnv(): Env {
+		const env = { ...this.env };
+		const guardedKeys = new Set([
+			'editor', 'pager', 'prefix', 'ssh_askpass', 'visual'
+		]);
+
+		for (const key of Object.keys(env)) {
+			const normalizedKey = key.toLowerCase().trim();
+
+			if (normalizedKey.startsWith('git_') ||
+				guardedKeys.has(normalizedKey)) {
+				delete env[key];
+			}
+		}
+
+		return env;
 	}
 
 	private detectShellPath(): string | null {
